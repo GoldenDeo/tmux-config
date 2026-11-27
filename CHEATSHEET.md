@@ -1,7 +1,7 @@
 # Terminal cheat sheet
 
-Quick reference for the productivity features added on top of plain tmux + WezTerm.
-tmux prefix is **`Ctrl+a`**. WezTerm `Cmd` = the macOS Command key.
+Quick reference for the productivity features added on top of plain tmux + Ghostty.
+tmux prefix is **`Ctrl+a`**.
 
 > Install / re-install everything: `./install.sh` (or just the extras:
 > `scripts/install-deps.sh`). Both are idempotent.
@@ -16,7 +16,6 @@ session. Creates the session if it doesn't exist, switches to it if it does.
 | Key | Where | What |
 |-----|-------|------|
 | `Ctrl+a` then `f` | tmux | Open the project picker in a popup |
-| `Cmd+o`           | WezTerm | Same picker (forwards `prefix f`) |
 | `tmux-sessionizer` | shell | Run from the command line |
 | `tmux-sessionizer ~/path` | shell | Jump straight to a session for a path |
 
@@ -57,11 +56,9 @@ Powered by OSC 133 prompt marks emitted by the shell.
 
 | Key | Where | What |
 |-----|-------|------|
-| `Cmd+↑` / `Cmd+↓` | WezTerm | Scroll to previous / next prompt |
 | `{` / `}` | tmux copy-mode | Jump to previous / next prompt |
 
-**Caveat:** WezTerm's `Cmd+↑/↓` only works in tabs **not** running tmux (tmux
-owns the screen). Inside tmux use copy-mode: `Ctrl+a [` to enter, then `{` / `}`.
+Enter copy-mode with `Ctrl+a [`, then use `{` / `}`.
 
 ---
 
@@ -85,7 +82,6 @@ owns the screen). Inside tmux use copy-mode: `Ctrl+a [` to enter, then `{` / `}`
 | Sessionizer script | `scripts/tmux-sessionizer` |
 | Shell integration (fzf, zoxide, OSC 133, `$EDITOR`) | `scripts/shell-integration.zsh` |
 | Dependency installer | `scripts/install-deps.sh` |
-| WezTerm keybindings (`Cmd+o`, `Cmd+↑/↓`) | `~/PhpstormProjects/wezterm-config/config/bindings.lua` |
 
 `~/.zshrc` just sources `scripts/shell-integration.zsh` between the
 `# >>> tmux-config shell integration >>>` markers — edit the repo file, not zshrc.

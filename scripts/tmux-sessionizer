@@ -6,7 +6,7 @@
 #   tmux-sessionizer            # fuzzy-pick a project via fzf
 #   tmux-sessionizer <dir>      # jump straight to a session for <dir>
 #
-# Bound to `prefix + f` (tmux) and `Cmd + o` (WezTerm).
+# Bound to `prefix + f` (tmux).
 
 # Make sure Homebrew binaries (fzf) are reachable even from tmux popups.
 export PATH="/opt/homebrew/bin:$PATH"

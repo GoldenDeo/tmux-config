@@ -1,5 +1,5 @@
 # shell-integration.zsh — sourced from ~/.zshrc (wired up by scripts/install-deps.sh).
-# Enables the CLI tooling this tmux/WezTerm setup relies on. See CHEATSHEET.md.
+# Enables the CLI tooling this tmux setup relies on. See CHEATSHEET.md.
 
 # Default editor for terminal tools (tmux `prefix E` capture-to-editor, git, …)
 export EDITOR="${EDITOR:-vim}"
@@ -10,7 +10,7 @@ command -v fzf >/dev/null && source <(fzf --zsh)
 # zoxide — smart cd.  `z <part-of-path>` jumps · `zi` picks interactively
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 
-# OSC 133 prompt marks — let tmux/WezTerm jump between command prompts
+# OSC 133 prompt marks — let tmux/terminal jump between command prompts
 if [[ -z "$_OSC133_LOADED" ]]; then
   _OSC133_LOADED=1
   autoload -Uz add-zsh-hook
