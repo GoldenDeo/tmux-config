@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# tmux-sessionizer — fuzzy-pick a project directory and open/switch to a
+# dedicated tmux session for it. Inspired by ThePrimeagen's sessionizer.
+#
+# Usage:
+#   tmux-sessionizer            # fuzzy-pick a project via fzf
+#   tmux-sessionizer <dir>      # jump straight to a session for <dir>
+#
+# Bound to `prefix + f` (tmux) and `Cmd + o` (WezTerm).
+
+# Make sure Homebrew binaries (fzf) are reachable even from tmux popups.
+export PATH="/opt/homebrew/bin:$PATH"
+
+# Where to look for projects (depth 1 only). Add more roots here if needed.
+SEARCH_ROOTS=("$HOME/PhpstormProjects")
+
+if [[ $# -eq 1 ]]; then
+    selected="$1"
+else
+    selected=$(find "${SEARCH_ROOTS[@]}" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | fzf --prompt="project > ")
+fi
+
+# Nothing chosen (Esc) → quietly exit.
+[[ -z "$selected" ]] && exit 0
+
+# tmux session names can't contain dots/spaces/colons.
+selected_name=$(basename "$selected" | tr '. :' '___')
+
+tmux_running=$(pgrep tmux)
+
+# No server and not inside tmux → create a fresh session and attach.
+if [[ -z "$TMUX" && -z "$tmux_running" ]]; then
+    tmux new-session -s "$selected_name" -c "$selected"
+    exit 0
+fi
+
+# Create the session detached if it doesn't exist yet.
+if ! tmux has-session -t="$selected_name" 2>/dev/null; then
+    tmux new-session -ds "$selected_name" -c "$selected"
+fi
+
+# Switch to it (from inside tmux) or attach (from outside).
+if [[ -z "$TMUX" ]]; then
+    tmux attach -t "$selected_name"
+else
+    tmux switch-client -t "$selected_name"
+fi
