@@ -52,10 +52,11 @@ cd ~/PhpstormProjects/tmux-config
 
 ## Плагіни tmux (через TPM)
 
-- `tmux-sensible` — sane defaults
-- `tmux-resurrect` + `tmux-continuum` — auto-save/restore сесій між ребутами
-- `tmux-yank` — copy у системний clipboard
-- `tmux-fzf` — fuzzy search sessions/windows
+Мінімум стороннього коду — лише те, що не замінити вбудованим:
+
+- `tmux-resurrect` + `tmux-continuum` — auto-save/restore сесій між ребутами (збереження: `~/.local/share/tmux/resurrect`)
+
+`tmux-sensible`, `tmux-yank` і `tmux-fzf` прибрано: їхні корисні налаштування прописані прямо в `tmux/tmux.conf`. Щоб видалити їхні теки з диска: `Ctrl+a` потім `Alt+u` (TPM clean).
 
 ## Ключові hotkey
 
@@ -69,6 +70,9 @@ cd ~/PhpstormProjects/tmux-config
 | `Ctrl+a -` | `Cmd+Shift+d` | split горизонтально |
 | `Ctrl+a 1…9` | `Cmd+1…9` | перейти у вікно |
 | `Ctrl+a p / n` | `Cmd+Shift+[ / ]` | попереднє / наступне вікно |
+| `Ctrl+a a` | | останнє вікно, де був |
+| `` Ctrl+a ` `` | | швидкий шел у спливаючому вікні (`exit` закриває) |
+| | `` Ctrl+` `` (з будь-якої програми) | quick terminal — виїжджає зверху |
 | `Ctrl+a C-l` | `Cmd+k` | очистити екран і scrollback |
 | `Ctrl+a h/j/k/l` | | навігація між pane (vim) |
 | `Ctrl+a H/J/K/L` | | resize pane |

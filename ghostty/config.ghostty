@@ -31,5 +31,9 @@ window-padding-balance = true
 macos-option-as-alt = left
 mouse-hide-while-typing = true
 
+# Quick terminal: drops down from the top from ANY app on Ctrl+`.
+# `global:` needs Ghostty allowed in System Settings → Privacy → Accessibility.
+keybind = global:ctrl+backquote=toggle_quick_terminal
+
 # ─── tmux mode (attach on launch + Cmd-shortcuts that drive tmux) ─────
 config-file = ?tmux.ghostty

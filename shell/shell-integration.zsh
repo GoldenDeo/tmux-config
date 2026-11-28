@@ -4,6 +4,11 @@
 # Default editor for terminal tools (tmux `prefix E` capture-to-editor, git, …)
 export EDITOR="${EDITOR:-vim}"
 
+# History — oh-my-zsh already shares it across panes; on top of that keep
+# only the latest copy of a repeated command, and save as much as we keep.
+setopt HIST_IGNORE_ALL_DUPS
+SAVEHIST=$HISTSIZE
+
 # fzf — fuzzy finder.  Ctrl-R history · Ctrl-T files · Alt-C cd-into-dir
 command -v fzf >/dev/null && source <(fzf --zsh)
 
