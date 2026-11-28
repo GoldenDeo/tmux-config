@@ -75,6 +75,21 @@ Enter copy-mode with `Ctrl+a [`, then use `{` / `}`. Inside tmux Ghostty's
 
 (`Ctrl+l` alone is pane-navigation "move right", hence `prefix C-l` for clear.)
 
+| Key (after `Ctrl+a`) | What |
+|----------------------|------|
+| `` ` `` | Scratch shell in a floating popup (current folder; `exit` closes) |
+| `F` | Pick a URL / path / git hash / IP from the screen → clipboard |
+| `G` | Git branches via fzf, newest first → `git switch` |
+
+## 5b. Shell extras (plain zsh, no plugins)
+
+- **Command highlighting** — first word green if it exists, red if not.
+- **Long-command notification** — macOS notification after anything that ran
+  longer than 30 s (`TMUXCFG_NOTIFY_AFTER=60` to change; skip a program with
+  `TMUXCFG_NOTIFY_IGNORE+=(name)`).
+- **Quieter `Ctrl+t` / `Alt+c`** — fzf's built-in walker skips `.git`,
+  `node_modules`, `vendor`, `.idea`.
+
 ---
 
 ## 6. Ghostty → tmux (tmux mode, `ghostty/tmux.ghostty`)
@@ -106,7 +121,8 @@ Turn tmux mode off: comment out `config-file = ?tmux.ghostty` in
 | Thing | File |
 |-------|------|
 | tmux keybindings & options | `tmux/tmux.conf` |
-| Sessionizer script | `tmux/bin/tmux-sessionizer` |
+| Popup scripts (sessionizer, grab, git-branch) | `tmux/bin/` |
+| Git diff/merge settings (included from `~/.gitconfig`) | `git/gitconfig` |
 | Session presets | `tmux/presets/` |
 | Ghostty look & behaviour | `ghostty/config.ghostty` |
 | Ghostty tmux mode | `ghostty/tmux.ghostty` |

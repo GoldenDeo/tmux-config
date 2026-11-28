@@ -4,7 +4,8 @@
 #
 #   fzf, zoxide                       installed via Homebrew (skipped if present)
 #   ~/.zshrc                          sources shell/shell-integration.zsh
-#   ~/.local/bin/tmux-sessionizer     symlink to tmux/bin/tmux-sessionizer
+#   ~/.local/bin/<script>             symlinks to every tmux/bin/* (sessionizer, grab, git-branch)
+#   ~/.gitconfig                      [include] of git/gitconfig (diff/merge readability)
 #
 # Run directly, or it is invoked automatically by ../install.sh.
 
@@ -61,10 +62,21 @@ else
     ok "~/.zshrc updated"
 fi
 
-# 3) Put the sessionizer on $PATH (tmux.conf calls it via ~/.local/bin too)
+# 3) Put the tmux helper scripts on $PATH (tmux.conf calls them via ~/.local/bin too)
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$REPO_DIR/tmux/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
-ok "tmux-sessionizer linked into ~/.local/bin"
+for script in "$REPO_DIR"/tmux/bin/*; do
+    ln -sfn "$script" "$HOME/.local/bin/$(basename "$script")"
+    ok "$(basename "$script") linked into ~/.local/bin"
+done
+
+# 4) Git diff/merge settings — included, not copied, so ~/.gitconfig stays yours
+GITCFG="$REPO_DIR/git/gitconfig"
+if git config --global --get-all include.path 2>/dev/null | grep -qxF "$GITCFG"; then
+    ok "~/.gitconfig already includes git/gitconfig"
+else
+    git config --global --add include.path "$GITCFG"
+    ok "~/.gitconfig now includes git/gitconfig"
+fi
 
 echo
 ok "Dependencies ready. Open a new shell (or: source ~/.zshrc) to load fzf/zoxide."

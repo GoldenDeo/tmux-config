@@ -11,15 +11,20 @@ Ghostty лише рендерить tmux і додає Mac-шорткати (`Cm
 ```
 tmux/
   tmux.conf              конфіг tmux (→ ~/.tmux.conf)
-  bin/tmux-sessionizer   fzf-вибір проєкту → окрема сесія (→ ~/.local/bin)
+  bin/                   скрипти для попапів (усі → ~/.local/bin)
+    tmux-sessionizer     fzf-вибір проєкту → окрема сесія
+    tmux-grab            URL / шлях / git-хеш / IP з екрана → буфер обміну
+    tmux-git-branch      fzf по гілках (найсвіжіші зверху) → git switch
   presets/               bash-скрипти, що піднімають готові сесії
 ghostty/                 вся тека → ~/.config/ghostty
   config.ghostty         вигляд і поведінка Ghostty
   tmux.ghostty           tmux-режим: автоattach до сесії main + Cmd-шорткати
 shell/
-  shell-integration.zsh  fzf, zoxide, OSC 133, $EDITOR (підключається з ~/.zshrc)
+  shell-integration.zsh  fzf, zoxide, OSC 133, сповіщення, підсвічування команд (з ~/.zshrc)
+git/
+  gitconfig              читабельніші diff/merge (підключається в ~/.gitconfig через include)
 scripts/
-  install-deps.sh        fzf, zoxide, блок у ~/.zshrc, симлінк sessionizer
+  install-deps.sh        fzf, zoxide, блок у ~/.zshrc, симлінки tmux/bin, git include
 install.sh / uninstall.sh
 ```
 
@@ -34,7 +39,7 @@ cd ~/PhpstormProjects/tmux-config
 Скрипт ідемпотентний, усе, що заважає, бекапить у `*.bak.<дата>`:
 1. Симлінкує `tmux/tmux.conf` → `~/.tmux.conf`.
 2. Клонує/оновлює TPM у `~/.tmux/plugins/tpm`.
-3. Ставить fzf і zoxide, прописує `shell/shell-integration.zsh` у `~/.zshrc`, кладе `tmux-sessionizer` у `~/.local/bin`.
+3. Ставить fzf і zoxide, прописує `shell/shell-integration.zsh` у `~/.zshrc`, кладе скрипти з `tmux/bin/` у `~/.local/bin`, додає `[include]` на `git/gitconfig` у `~/.gitconfig` (ваш власний вміст не змінюється).
 4. Якщо встановлено Ghostty — симлінкує теку `ghostty/` → `~/.config/ghostty` і відсуває вбік шаблонний `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`, щоб конфіг був один.
 5. Релоудить запущений tmux-сервер.
 
@@ -72,6 +77,8 @@ cd ~/PhpstormProjects/tmux-config
 | `Ctrl+a p / n` | `Cmd+Shift+[ / ]` | попереднє / наступне вікно |
 | `Ctrl+a a` | | останнє вікно, де був |
 | `` Ctrl+a ` `` | | швидкий шел у спливаючому вікні (`exit` закриває) |
+| `Ctrl+a F` | | вибрати URL / шлях / git-хеш / IP з екрана → у буфер обміну |
+| `Ctrl+a G` | | git-гілки через fzf (найсвіжіші зверху) → переключитись |
 | | `` Ctrl+` `` (з будь-якої програми) | quick terminal — виїжджає зверху |
 | `Ctrl+a C-l` | `Cmd+k` | очистити екран і scrollback |
 | `Ctrl+a h/j/k/l` | | навігація між pane (vim) |
@@ -79,5 +86,12 @@ cd ~/PhpstormProjects/tmux-config
 | `Ctrl+a r` | | reload конфіга |
 | `Ctrl+a d` | `Cmd+Shift+w` | detach / закрити вікно Ghostty (сесія живе) |
 | `Ctrl+a Ctrl+s / Ctrl+r` | | manual save / restore (resurrect) |
+
+## Shell і git (без плагінів, лише zsh / fzf / git)
+
+- **Підсвічування команди під час набору** — перше слово зелене, якщо команда існує, і червоне, якщо ні.
+- **Сповіщення macOS про довгі команди** — після команд, що йшли довше 30 с: «✓ make up — 2m 14s» або «✗ (1) …». Поріг: `TMUXCFG_NOTIFY_AFTER=60`; виключення: `TMUXCFG_NOTIFY_IGNORE+=(команда)`. Інтерактивні програми (vim, ssh, less, …) пропускаються.
+- **`Ctrl+T` / `Alt+C` без шуму** — вбудований обхід fzf пропускає `.git`, `node_modules`, `vendor`, `.idea`.
+- **git** (`git/gitconfig`) — diff з алгоритмом `histogram`, переміщені рядки окремим кольором, префікси `i/ w/ c/`, конфлікти у стилі `zdiff3` (зі спільним предком).
 
 Більше — у [CHEATSHEET.md](CHEATSHEET.md) і [GUIDE.md](GUIDE.md).

@@ -16,8 +16,16 @@ unlink_if_ours() {
     fi
 }
 
-unlink_if_ours "$REPO_DIR/tmux/tmux.conf"            "$HOME/.tmux.conf"
-unlink_if_ours "$REPO_DIR/tmux/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
-unlink_if_ours "$REPO_DIR/ghostty"                   "$HOME/.config/ghostty"
+unlink_if_ours "$REPO_DIR/tmux/tmux.conf" "$HOME/.tmux.conf"
+for script in "$REPO_DIR"/tmux/bin/*; do
+    unlink_if_ours "$script" "$HOME/.local/bin/$(basename "$script")"
+done
+unlink_if_ours "$REPO_DIR/ghostty" "$HOME/.config/ghostty"
+
+GITCFG="$REPO_DIR/git/gitconfig"
+if git config --global --get-all include.path 2>/dev/null | grep -qxF "$GITCFG"; then
+    git config --global --fixed-value --unset include.path "$GITCFG"
+    printf '\033[32m✓\033[0m Removed git/gitconfig include from ~/.gitconfig\n'
+fi
 
 echo "  Kept: ~/.tmux/ (TPM + plugins), the tmux-config block in ~/.zshrc, any *.bak.* backups."

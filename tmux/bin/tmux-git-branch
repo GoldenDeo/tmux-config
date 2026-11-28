@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# tmux-git-branch — switch git branch with fzf, newest branches first.
+# A small do-it-yourself stand-in for the most common lazygit action.
+#
+# Usage:
+#   tmux-git-branch           # picker → git switch (bound to prefix + G, runs in the pane's folder)
+#   tmux-git-branch --list    # print the branch list only (for testing)
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+pause() { printf '\n%s\n' "${1:-Press any key to close}"; read -rsn1; }
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Not a git repository: $PWD"
+    pause
+    exit 0
+fi
+
+branches() {
+    git for-each-ref --sort=-committerdate refs/heads \
+        --format='%(if)%(HEAD)%(then)*%(else)·%(end) %(refname:short)'$'\t''%(committerdate:relative)'$'\t''%(subject)'
+}
+
+if [[ ${1:-} == --list ]]; then
+    branches
+    exit 0
+fi
+
+line=$(branches | column -t -s $'\t' | fzf --prompt="branch > " --reverse --no-sort \
+        --header="$(git rev-parse --show-toplevel | sed "s|^$HOME|~|") · Enter: switch · Esc: cancel")
+[[ -z $line ]] && exit 0
+
+branch=$(awk '{print $2}' <<<"$line")
+current=$(git branch --show-current)
+if [[ $branch == "$current" ]]; then
+    exit 0
+fi
+
+if git switch "$branch"; then
+    tmux display-message "Switched to $branch"
+else
+    pause "Switch failed (see above). Press any key to close"
+fi

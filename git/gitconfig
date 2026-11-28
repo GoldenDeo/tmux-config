@@ -1,0 +1,18 @@
+# Diff/merge readability — git built-ins only, no delta or other tools.
+# Pulled into ~/.gitconfig with an [include] by scripts/install-deps.sh,
+# so your own ~/.gitconfig (name, email, …) stays untouched and wins on conflicts
+# only if set after the include.
+
+[diff]
+	# Smarter diff alignment: fewer "moved braces" artefacts in code
+	algorithm = histogram
+	# Moved blocks get their own colours instead of looking like delete+add
+	colorMoved = zebra
+	colorMovedWS = allow-indentation-change
+	# a/ b/ prefixes become i/ w/ c/ — shows whether you're diffing index, worktree or commit
+	mnemonicPrefix = true
+	renames = true
+
+[merge]
+	# Conflicts also show the common ancestor, trimmed to what actually differs
+	conflictstyle = zdiff3
