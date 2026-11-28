@@ -8,9 +8,11 @@
 # tmux is the base; Ghostty just renders it. Everything tmux-specific lives in
 # tmux.ghostty — comment out the include at the bottom to use Ghostty bare.
 
-# ─── Look: Lake palette ───────────────────────────────────────────────
-# Lake (tmux status bar) is GitHub Dark Default: same bg #0d1117 and greys.
-theme = GitHub Dark Default
+# ─── Look ─────────────────────────────────────────────────────────────
+# GitHub Dark Dimmed: same family as the old Lake palette, but a dark-grey
+# background (#22272e) and softer text (#adbac7) — lower contrast, easier on
+# the eyes for long sessions. tmux takes its colours from this palette.
+theme = GitHub Dark Dimmed
 # Accents taken from tmux.conf so the terminal and tmux read as one thing
 cursor-color = #3d8fa6
 selection-background = #c97a3a

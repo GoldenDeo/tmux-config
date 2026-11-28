@@ -4,7 +4,7 @@
 tmux тримає сесії, вікна, панелі й відновлення, тож сетап однаково працює в будь-якому терміналі (Ghostty, Terminal.app, ssh).
 Ghostty лише рендерить tmux і додає Mac-шорткати (`Cmd+t`, `Cmd+d`, `Cmd+1…9`), які керують tmux.
 
-Префікс tmux — `Ctrl+a` (як у screen; не конфліктує з macOS Ctrl+Space). Палітра — Lake (Story Tail design tokens = GitHub Dark Default).
+Префікс tmux — `Ctrl+a` (як у screen; не конфліктує з macOS Ctrl+Space). tmux не має власних hex-кольорів — бере палітру терміналу, тож підлаштовується під будь-яку тему Ghostty (за замовчуванням GitHub Dark Default ≈ Lake з Story Tail).
 
 ## Структура
 
