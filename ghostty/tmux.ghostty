@@ -1,0 +1,63 @@
+# tmux mode for Ghostty. Included from config.ghostty.
+#
+# Every Ghostty window is a tmux client attached to session "main" (created if
+# missing). Closing a Ghostty window only detaches — sessions keep running.
+# If tmux fails to start, you fall back to a plain login zsh instead of a
+# window that closes instantly.
+#
+# Absolute path: GUI apps on macOS don't get Homebrew's PATH.
+command = shell:/opt/homebrew/bin/tmux new-session -A -s main || exec /bin/zsh -l
+
+# Ghostty can't see "at a prompt" through tmux, so it would ask on every close.
+# Closing = detach here, nothing is lost.
+confirm-close-surface = false
+
+# ─── Cmd-shortcuts → tmux (prefix Ctrl+a = \x01) ──────────────────────
+# Ghostty's own tabs/splits are replaced by tmux windows/panes, so the layout
+# survives closing the terminal and works the same in any other terminal.
+
+# FIX: Ghostty's default Cmd+← sends \x01 (line start) — that's the tmux
+# prefix. Send it twice: tmux `send-prefix` passes one Ctrl+a to the shell.
+keybind = super+arrow_left=text:\x01\x01
+
+# Project picker (same as the old WezTerm Cmd+o): prefix f
+keybind = super+o=text:\x01f
+
+# New tmux window (prefix c). Close the current pane (prefix x — tmux asks
+# y/n); closing the last pane closes its window, like any terminal split.
+# Cmd+Shift+W still closes the Ghostty window itself (= detach, nothing lost).
+keybind = super+t=text:\x01c
+keybind = super+w=text:\x01x
+
+# Splits (prefix |, prefix -)
+keybind = super+d=text:\x01|
+keybind = super+shift+d=text:\x01-
+
+# Prev / next tmux window (prefix p / n)
+keybind = super+shift+[=text:\x01p
+keybind = super+shift+]=text:\x01n
+
+# Cmd+1…9 → tmux window 1…9 (base-index 1). Both forms: Ghostty's defaults
+# bind the physical digit_N key as well as the logical N.
+keybind = super+1=text:\x011
+keybind = super+2=text:\x012
+keybind = super+3=text:\x013
+keybind = super+4=text:\x014
+keybind = super+5=text:\x015
+keybind = super+6=text:\x016
+keybind = super+7=text:\x017
+keybind = super+8=text:\x018
+keybind = super+9=text:\x019
+keybind = super+digit_1=text:\x011
+keybind = super+digit_2=text:\x012
+keybind = super+digit_3=text:\x013
+keybind = super+digit_4=text:\x014
+keybind = super+digit_5=text:\x015
+keybind = super+digit_6=text:\x016
+keybind = super+digit_7=text:\x017
+keybind = super+digit_8=text:\x018
+keybind = super+digit_9=text:\x019
+
+# Cmd+K: clear screen + scrollback through tmux (prefix C-l). Ghostty's own
+# clear_screen would only wipe its view; tmux would repaint the old content.
+keybind = super+k=text:\x01\x0c

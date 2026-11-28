@@ -16,11 +16,12 @@ session. Creates the session if it doesn't exist, switches to it if it does.
 | Key | Where | What |
 |-----|-------|------|
 | `Ctrl+a` then `f` | tmux | Open the project picker in a popup |
+| `Cmd+o`           | Ghostty | Same picker (sends `prefix f`) |
 | `tmux-sessionizer` | shell | Run from the command line |
 | `tmux-sessionizer ~/path` | shell | Jump straight to a session for a path |
 
 Inside the picker: type to filter, `Enter` to open, `Esc` to cancel.
-Add more project roots by editing `SEARCH_ROOTS` in `scripts/tmux-sessionizer`.
+Add more project roots by editing `SEARCH_ROOTS` in `tmux/bin/tmux-sessionizer`.
 
 ---
 
@@ -57,8 +58,10 @@ Powered by OSC 133 prompt marks emitted by the shell.
 | Key | Where | What |
 |-----|-------|------|
 | `{` / `}` | tmux copy-mode | Jump to previous / next prompt |
+| `Cmd+↑` / `Cmd+↓` | Ghostty, **outside** tmux | Same, using Ghostty's own marks |
 
-Enter copy-mode with `Ctrl+a [`, then use `{` / `}`.
+Enter copy-mode with `Ctrl+a [`, then use `{` / `}`. Inside tmux Ghostty's
+`Cmd+↑/↓` can't work (tmux owns the screen) — use copy-mode.
 
 ---
 
@@ -74,14 +77,41 @@ Enter copy-mode with `Ctrl+a [`, then use `{` / `}`.
 
 ---
 
+## 6. Ghostty → tmux (tmux mode, `ghostty/tmux.ghostty`)
+
+Every Ghostty window attaches to tmux session `main` (created if missing).
+Closing a window only **detaches**. Ghostty's own tabs/splits are replaced by
+Cmd-shortcuts that send the tmux prefix:
+
+| Ghostty | Sends | What |
+|---------|-------|------|
+| `Cmd+t` | `prefix c` | New tmux window |
+| `Cmd+w` | `prefix x` | Close current pane (tmux asks y/n; last pane closes the window) |
+| `Cmd+Shift+w` | — | Close the Ghostty window itself (= detach) |
+| `Cmd+d` / `Cmd+Shift+d` | `prefix \|` / `prefix -` | Split right / down |
+| `Cmd+1…9` | `prefix 1…9` | Go to window N |
+| `Cmd+Shift+[` / `]` | `prefix p` / `n` | Previous / next window |
+| `Cmd+o` | `prefix f` | Project picker |
+| `Cmd+k` | `prefix C-l` | Clear screen + scrollback |
+| `Cmd+←` | `Ctrl+a Ctrl+a` | Line start (Ghostty's default sent a bare `Ctrl+a` = the prefix) |
+| Left `Option` | Alt | So `Alt+c` (fzf) works on the Ukrainian layout too |
+
+Turn tmux mode off: comment out `config-file = ?tmux.ghostty` in
+`ghostty/config.ghostty`, then `Cmd+Shift+,`.
+
+---
+
 ## What lives where
 
 | Thing | File |
 |-------|------|
-| tmux keybindings & options | `.tmux.conf` |
-| Sessionizer script | `scripts/tmux-sessionizer` |
-| Shell integration (fzf, zoxide, OSC 133, `$EDITOR`) | `scripts/shell-integration.zsh` |
+| tmux keybindings & options | `tmux/tmux.conf` |
+| Sessionizer script | `tmux/bin/tmux-sessionizer` |
+| Session presets | `tmux/presets/` |
+| Ghostty look & behaviour | `ghostty/config.ghostty` |
+| Ghostty tmux mode | `ghostty/tmux.ghostty` |
+| Shell integration (fzf, zoxide, OSC 133, `$EDITOR`) | `shell/shell-integration.zsh` |
 | Dependency installer | `scripts/install-deps.sh` |
 
-`~/.zshrc` just sources `scripts/shell-integration.zsh` between the
+`~/.zshrc` just sources `shell/shell-integration.zsh` between the
 `# >>> tmux-config shell integration >>>` markers — edit the repo file, not zshrc.

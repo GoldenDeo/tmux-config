@@ -1,35 +1,56 @@
 # tmux-config
 
-Власний `.tmux.conf` із Lake-палітрою (matches Story Tail design tokens), TPM-плагінами і sensible defaults. Префікс — `Ctrl+a` (як у screen; не конфліктує з macOS Ctrl+Space).
+Термінальний сетап: **tmux — основа**, [Ghostty](https://ghostty.org) — опційний фронтенд над ним.
+tmux тримає сесії, вікна, панелі й відновлення, тож сетап однаково працює в будь-якому терміналі (Ghostty, Terminal.app, ssh).
+Ghostty лише рендерить tmux і додає Mac-шорткати (`Cmd+t`, `Cmd+d`, `Cmd+1…9`), які керують tmux.
+
+Префікс tmux — `Ctrl+a` (як у screen; не конфліктує з macOS Ctrl+Space). Палітра — Lake (Story Tail design tokens = GitHub Dark Default).
+
+## Структура
+
+```
+tmux/
+  tmux.conf              конфіг tmux (→ ~/.tmux.conf)
+  bin/tmux-sessionizer   fzf-вибір проєкту → окрема сесія (→ ~/.local/bin)
+  presets/               bash-скрипти, що піднімають готові сесії
+ghostty/                 вся тека → ~/.config/ghostty
+  config.ghostty         вигляд і поведінка Ghostty
+  tmux.ghostty           tmux-режим: автоattach до сесії main + Cmd-шорткати
+shell/
+  shell-integration.zsh  fzf, zoxide, OSC 133, $EDITOR (підключається з ~/.zshrc)
+scripts/
+  install-deps.sh        fzf, zoxide, блок у ~/.zshrc, симлінк sessionizer
+install.sh / uninstall.sh
+```
 
 ## Встановлення
 
 ```bash
 git clone <repo> ~/PhpstormProjects/tmux-config
 cd ~/PhpstormProjects/tmux-config
-./install.sh
+./install.sh               # або ./install.sh --no-ghostty
 ```
 
-Скрипт:
-1. Симлінкує `.tmux.conf` → `~/.tmux.conf` (бекапить існуючий, якщо є).
-2. Клонує TPM у `~/.tmux/plugins/tpm`.
-3. Релоудить запущений tmux-сервер (якщо є).
+Скрипт ідемпотентний, усе, що заважає, бекапить у `*.bak.<дата>`:
+1. Симлінкує `tmux/tmux.conf` → `~/.tmux.conf`.
+2. Клонує/оновлює TPM у `~/.tmux/plugins/tpm`.
+3. Ставить fzf і zoxide, прописує `shell/shell-integration.zsh` у `~/.zshrc`, кладе `tmux-sessionizer` у `~/.local/bin`.
+4. Якщо встановлено Ghostty — симлінкує теку `ghostty/` → `~/.config/ghostty` і відсуває вбік шаблонний `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`, щоб конфіг був один.
+5. Релоудить запущений tmux-сервер.
 
-Запусти `tmux`, далі **`Ctrl+a`** потім **`Shift+I`** (велика I) — TPM скачає плагіни.
+Далі: `tmux` (або просто відкрий Ghostty), **`Ctrl+a`** потім **`Shift+I`** — TPM скачає плагіни.
+
+## Ghostty без tmux
+
+Закоментуй рядок `config-file = ?tmux.ghostty` у `ghostty/config.ghostty` і зроби reload (`Cmd+Shift+,`). Лишиться тільки вигляд; вкладки й спліти знову будуть Ghostty-шні.
 
 ## Видалення
 
 ```bash
-./uninstall.sh   # знімає симлінк; TPM-плагіни лишає (видали ~/.tmux/ якщо хочеш)
+./uninstall.sh   # знімає симлінки; ~/.tmux/, блок у ~/.zshrc і бекапи лишає
 ```
 
-## Що всередині
-
-- **`.tmux.conf`** — конфіг (true color, mouse, vim-style, Lake-theme status bar, TPM-плагіни)
-- **`install.sh`** / **`uninstall.sh`** — idempotent bootstrap
-- **[`GUIDE.md`](GUIDE.md)** — повна шпаргалка: сесії, шарінг, віддалене підключення, layouts, presets, автоматизація
-
-## Плагіни (через TPM)
+## Плагіни tmux (через TPM)
 
 - `tmux-sensible` — sane defaults
 - `tmux-resurrect` + `tmux-continuum` — auto-save/restore сесій між ребутами
@@ -38,15 +59,21 @@ cd ~/PhpstormProjects/tmux-config
 
 ## Ключові hotkey
 
-| Hotkey | Дія |
-|---|---|
-| `Ctrl+a \|` | split вертикально |
-| `Ctrl+a -` | split горизонтально |
-| `Ctrl+a h/j/k/l` | навігація між pane (vim) |
-| `Ctrl+a H/J/K/L` | resize pane |
-| `Ctrl+a r` | reload конфіга |
-| `Ctrl+a d` | detach (сесія живе) |
-| `Ctrl+a Ctrl+s` | manual save (resurrect) |
-| `Ctrl+a Ctrl+r` | manual restore (resurrect) |
+| tmux | Ghostty | Дія |
+|---|---|---|
+| `Ctrl+a f` | `Cmd+o` | вибір проєкту (sessionizer) |
+| `Ctrl+a c` | `Cmd+t` | нове вікно tmux |
+| `Ctrl+a x` | `Cmd+w` | закрити панель (питає y/n; остання панель закриває вікно) |
+| `Ctrl+a &` | | закрити вікно tmux з усіма панелями (питає y/n) |
+| `Ctrl+a \` (або `\|`) | `Cmd+d` | split праворуч |
+| `Ctrl+a -` | `Cmd+Shift+d` | split горизонтально |
+| `Ctrl+a 1…9` | `Cmd+1…9` | перейти у вікно |
+| `Ctrl+a p / n` | `Cmd+Shift+[ / ]` | попереднє / наступне вікно |
+| `Ctrl+a C-l` | `Cmd+k` | очистити екран і scrollback |
+| `Ctrl+a h/j/k/l` | | навігація між pane (vim) |
+| `Ctrl+a H/J/K/L` | | resize pane |
+| `Ctrl+a r` | | reload конфіга |
+| `Ctrl+a d` | `Cmd+Shift+w` | detach / закрити вікно Ghostty (сесія живе) |
+| `Ctrl+a Ctrl+s / Ctrl+r` | | manual save / restore (resurrect) |
 
-Повний список — у [GUIDE.md](GUIDE.md).
+Більше — у [CHEATSHEET.md](CHEATSHEET.md) і [GUIDE.md](GUIDE.md).

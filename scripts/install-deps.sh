@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # install-deps.sh — CLI dependencies + shell wiring for this tmux setup.
-# Idempotent: safe to re-run after pulls.
+# Idempotent: safe to re-run after pulls (and after files move inside the repo).
 #
 #   fzf, zoxide                       installed via Homebrew (skipped if present)
-#   ~/.zshrc                          sources scripts/shell-integration.zsh
-#   ~/.local/bin/tmux-sessionizer     symlink to scripts/tmux-sessionizer
+#   ~/.zshrc                          sources shell/shell-integration.zsh
+#   ~/.local/bin/tmux-sessionizer     symlink to tmux/bin/tmux-sessionizer
 #
 # Run directly, or it is invoked automatically by ../install.sh.
 
 set -euo pipefail
 
-SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 ok()   { printf '\033[32m✓\033[0m %s\n' "$*"; }
 info() { printf '\033[36m→\033[0m %s\n' "$*"; }
@@ -30,27 +30,40 @@ for pkg in fzf zoxide; do
     fi
 done
 
-# 2) Wire shell-integration.zsh into ~/.zshrc (guarded by markers, added once)
+# 2) Wire shell-integration.zsh into ~/.zshrc (guarded by markers).
+#    If the block exists but points at an old path, rewrite it in place.
 ZSHRC="$HOME/.zshrc"
-SI="$SCRIPTS_DIR/shell-integration.zsh"
+SI="$REPO_DIR/shell/shell-integration.zsh"
 MARKER_BEGIN="# >>> tmux-config shell integration >>>"
 MARKER_END="# <<< tmux-config shell integration <<<"
+LINE="[[ -f \"$SI\" ]] && source \"$SI\""
 
 if [[ -f "$ZSHRC" ]] && grep -qF "$MARKER_BEGIN" "$ZSHRC"; then
-    ok "~/.zshrc already sources shell-integration.zsh"
+    if grep -qF "$LINE" "$ZSHRC"; then
+        ok "~/.zshrc already sources shell-integration.zsh"
+    else
+        info "Updating shell-integration path in ~/.zshrc"
+        cp "$ZSHRC" "$ZSHRC.bak.$(date +%Y%m%d-%H%M%S)"
+        tmp="$(mktemp)"
+        awk -v b="$MARKER_BEGIN" -v e="$MARKER_END" -v l="$LINE" '
+            $0 == b { print; print l; skip = 1; next }
+            $0 == e { skip = 0 }
+            !skip   { print }
+        ' "$ZSHRC" >"$tmp"
+        # Write through (not mv) so a symlinked ~/.zshrc stays a symlink.
+        cat "$tmp" >"$ZSHRC"
+        rm -f "$tmp"
+        ok "~/.zshrc updated (backup kept next to it)"
+    fi
 else
     info "Adding shell integration to ~/.zshrc"
-    {
-        printf '\n%s\n' "$MARKER_BEGIN"
-        printf '[[ -f "%s" ]] && source "%s"\n' "$SI" "$SI"
-        printf '%s\n' "$MARKER_END"
-    } >>"$ZSHRC"
+    printf '\n%s\n%s\n%s\n' "$MARKER_BEGIN" "$LINE" "$MARKER_END" >>"$ZSHRC"
     ok "~/.zshrc updated"
 fi
 
-# 3) Put the sessionizer on $PATH
+# 3) Put the sessionizer on $PATH (tmux.conf calls it via ~/.local/bin too)
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$SCRIPTS_DIR/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
+ln -sfn "$REPO_DIR/tmux/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
 ok "tmux-sessionizer linked into ~/.local/bin"
 
 echo
