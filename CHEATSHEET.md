@@ -80,6 +80,10 @@ Enter copy-mode with `Ctrl+a [`, then use `{` / `}`. Inside tmux Ghostty's
 | `` ` `` | Scratch shell in a floating popup (current folder; `exit` closes) |
 | `F` | Pick a URL / path / git hash / IP from the screen → clipboard |
 | `G` | Git branches via fzf, newest first → `git switch` |
+| `P` | Toggle logging this pane's output as plain text to `tmux-<session>-w<N>p<N>-<time>.log` in the pane's current folder (`● REC` in the border; ignored by git via `.git/info/exclude`) |
+
+Tabs are named after the current folder (your own `Ctrl+a ,` name sticks).
+A background tab that printed something turns yellow with `●` until you open it.
 
 ## 5b. Shell extras (plain zsh, no plugins)
 

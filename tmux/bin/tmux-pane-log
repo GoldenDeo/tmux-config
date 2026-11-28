@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# tmux-pane-log — sink for `tmux pipe-pane`: append a pane's output to a log
+# file as plain text. Started/stopped by prefix + P (pipe-pane -o toggles).
+#
+# Usage (from tmux.conf): tmux-pane-log <dir> <session> <window-index> <pane-index>
+# Writes:                 <dir>/tmux-<session>-w<N>p<N>-<YYYYmmdd-HHMMSS>.log
+#
+# <dir> is the pane's current folder, so the log lands next to your work.
+# Inside a git repo, `tmux-*.log` is added to .git/info/exclude (local only,
+# never committed) so logs don't show up in `git status`.
+# If <dir> isn't writable, falls back to ~/tmux-logs.
+
+set -uo pipefail
+
+dir="${1:-$HOME}"
+session="${2:-session}"
+name="tmux-${session}-w${3:-0}p${4:-0}-$(date +%Y%m%d-%H%M%S).log"
+
+if [[ ! -d $dir || ! -w $dir ]]; then
+    dir="$HOME/tmux-logs"
+    mkdir -p "$dir"
+fi
+file="$dir/$name"
+
+# Keep logs out of git status (per-repo, untracked ignore list).
+if common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    exclude="$common/info/exclude"
+    mkdir -p "$common/info"
+    grep -qxF 'tmux-*.log' "$exclude" 2>/dev/null || printf '%s\n' 'tmux-*.log' >>"$exclude"
+fi
+
+# Strip terminal control sequences (colours, cursor moves, OSC titles/prompt
+# marks), apply backspaces and drop carriage returns; flush every line so the
+# log is live (tail -f works).
+exec /usr/bin/perl -pe '
+    BEGIN { $| = 1 }
+    s/\e\][^\a\e]*(?:\a|\e\\)//g;        # OSC … BEL / ST
+    s/\ek[^\e]*\e\\//g;                  # screen/tmux window title (oh-my-zsh)
+    s/\e\[[0-9;?<=>]*[ -\/]*[@-~]//g;    # CSI sequences
+    1 while s/[^\x08\n]\x08//;           # apply backspaces (line-editor redraws)
+    s/\x08//g;
+    s/\e[()][0-9A-Za-z]//g;              # charset selection
+    s/\e[=>78DEHMNOZc]//g;               # other short escapes
+    s/\r(?!\n)//g; s/\r\n/\n/g;          # carriage returns
+' >>"$file"
