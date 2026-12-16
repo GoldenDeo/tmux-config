@@ -1,0 +1,25 @@
+# UML Dark — the "Класичний UML" (umlDark) diagram palette from service notes,
+# turned into a terminal theme. Blue-grey page, light text, blue accents.
+# tmux's accent is the terminal's cyan → here the diagram's service blue.
+palette = 0=#46536b
+palette = 1=#f2707a
+palette = 2=#63e6be
+palette = 3=#d9b45a
+palette = 4=#6f8fc7
+palette = 5=#a78bfa
+palette = 6=#8db1ec
+palette = 7=#b4bec9
+palette = 8=#6b7785
+palette = 9=#ff8a4c
+palette = 10=#8af0d0
+palette = 11=#f5e6b3
+palette = 12=#9fbdf0
+palette = 13=#c4b5fd
+palette = 14=#cfe0fb
+palette = 15=#e4e7eb
+background = #171c24
+foreground = #e4e7eb
+cursor-color = #8db1ec
+cursor-text = #171c24
+selection-background = #1d3a6e
+selection-foreground = #e4e7eb

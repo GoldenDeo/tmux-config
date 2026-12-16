@@ -1,0 +1,83 @@
+#!/bin/zsh
+# Full key reference for this setup, in two columns (Ctrl+a ?).
+# zsh, not bash: its printf pads Cyrillic by characters, so columns line up.
+# Colours are palette indexes, so the help follows the active theme.
+
+K=$'\e[1;36m'   # key   — accent (cyan in the terminal palette)
+H=$'\e[1m'      # group heading
+D=$'\e[90m'     # dim
+R=$'\e[0m'
+
+# entries: "key|description"; "#Heading" starts a group; "" is a blank line
+left=(
+  "#Панелі"
+  '\|розбити праворуч  (також | ʼ ₴)'
+  "-|розбити вниз"
+  "h j k l|між панелями  (р о л д)"
+  "H J K L|змінити розмір"
+  "z|на весь екран / назад"
+  "x|закрити панель  (y / н / Enter)"
+  "e|друк в усі панелі одразу"
+  "g|перенести панель у вікно"
+  ""
+  "#Вікна і сесії"
+  "c|нове вікно"
+  "1 … 9|перейти до вікна"
+  "n  p  a|наступне · попереднє · останнє"
+  ",|перейменувати вікно"
+  "&|закрити вікно"
+  "s|сесії"
+  "f|проєкти (fzf)"
+  "d|від'єднатись, сесії лишаються"
+)
+right=(
+  "#Інструменти"
+  "\`|швидкий шел у поп-апі"
+  "F|скопіювати URL / шлях / хеш"
+  "G|git-гілки → switch"
+  "P|запис панелі у файл"
+  "E|історія панелі в \$EDITOR"
+  "C-l|очистити екран та історію"
+  "[|копіювання (v виділити, y копія)"
+  "t|вибір теми"
+  "r|перезавантажити конфіг"
+  ""
+  "#Ghostty"
+  "⌘t  ⌘w|нове вікно · закрити панель"
+  "⌘d  ⌘⇧d|праворуч · вниз"
+  "⌘1…9  ⌘⇧[ ]|вікно N · попереднє / наступне"
+  "⌘o  ⌘k|проєкти · очистити"
+  "⌃\`|quick terminal звідусіль"
+  ""
+  "#Shell"
+  "⌃r  ⌃t  ⌥c|історія · шлях · перейти в теку"
+  "z назва  zi|розумний cd (zoxide)"
+)
+
+KW=13; DW=32   # key column, description column (characters)
+
+cell() {   # one formatted cell, fixed visible width KW+1+DW
+  local e=$1
+  if [[ -z $e ]]; then printf '%*s' $((KW + 1 + DW)) ''
+  elif [[ $e == \#* ]]; then printf "${H}%-*s${R}" $((KW + 1 + DW)) "${e#\#}"
+  else printf "${K}%-*s${R} %-*s" $KW "${e%%|*}" $DW "${e#*|}"
+  fi
+}
+
+out=$(
+  print -r -- "${H}tmux${R} ${D}— спершу ${R}${K}Ctrl+a${R}${D}, потім клавіша. Працює і в українській розкладці.${R}"
+  print
+  n=$(( ${#left} > ${#right} ? ${#left} : ${#right} ))
+  for (( i = 1; i <= n; i++ )); do
+    print -r -- "$(cell "${left[i]}")    $(cell "${right[i]}")"
+  done
+  print
+  print -r -- "${D}Будь-яка клавіша — закрити.  Повний список tmux: Ctrl+a : list-keys${R}"
+)
+
+if (( $(print -r -- "$out" | wc -l) < LINES )); then
+  print -r -- "$out"
+  read -rs -k1
+else
+  print -r -- "$out" | less -R
+fi

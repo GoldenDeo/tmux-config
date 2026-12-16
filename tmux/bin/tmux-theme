@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Theme picker for Ghostty (and so tmux, which uses the terminal palette).
+#   Ctrl+a t in tmux, or `tmux-theme` in a shell → fzf with a colour preview
+#   `tmux-theme "UML Dark"`                      → apply directly
+# Writes ~/.config/ghostty/theme.ghostty (git-ignored) and reloads Ghostty via
+# AppleScript; the first time macOS asks to allow controlling Ghostty.
+
+set -uo pipefail
+
+SELF="$0"
+CONF_DIR="$HOME/.config/ghostty"
+STATE="$CONF_DIR/theme.ghostty"
+USER_THEMES="$CONF_DIR/themes"
+SYS_THEMES="/Applications/Ghostty.app/Contents/Resources/ghostty/themes"
+
+FAVORITES=(
+    "UML Dark" "GitHub Dark Dimmed" "Matte Black" "JetBrains Darcula"
+    "JetBrains Islands Dark" "Catppuccin Mocha" "TokyoNight" "Nord"
+    "Gruvbox Dark" "Rose Pine" "Kanagawa Wave" "Dracula"
+    "GitHub Light Default" "Catppuccin Latte"
+)
+
+theme_file() {
+    if [[ -f "$USER_THEMES/$1" ]]; then echo "$USER_THEMES/$1"; else echo "$SYS_THEMES/$1"; fi
+}
+
+current() { sed -n 's/^theme *= *//p' "$STATE" 2>/dev/null | tail -1; }
+
+list() {
+    local cur; cur=$(current)
+    local -a names
+    if [[ "${1:-fav}" == all ]]; then
+        names=()
+        while IFS= read -r n; do names+=("$n"); done < <(
+            { ls "$USER_THEMES" 2>/dev/null; ls "$SYS_THEMES"; } | sort -fu)
+    else
+        names=("${FAVORITES[@]}")
+    fi
+    for n in "${names[@]}"; do
+        [[ -f "$(theme_file "$n")" ]] || continue
+        if [[ "$n" == "$cur" ]]; then echo "● $n"; else echo "  $n"; fi
+    done
+}
+
+# "#rrggbb" → "r;g;b" for 24-bit escapes
+rgb() { local h=${1#\#}; printf '%d;%d;%d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
+
+preview() {
+    local name=${1:2} f; f=$(theme_file "$name")
+    [[ -f "$f" ]] || { echo "Файл теми не знайдено"; return; }
+    local bg fg i; local -a p
+    bg=$(sed -n 's/^background *= *//p' "$f"); fg=$(sed -n 's/^foreground *= *//p' "$f")
+    for i in {0..15}; do
+        p[i]=$(awk -F'[= ]+' -v n="$i" '$1=="palette" && $2==n {print $3}' "$f")
+        [[ -n "${p[i]}" ]] || p[i]=$fg
+    done
+    local B F; B=$(rgb "$bg"); F=$(rgb "$fg")
+    # one row = background + coloured segments, padded to a fixed width (ASCII only)
+    row() {
+        local out="" plain="" seg col txt
+        for seg in "$@"; do
+            col=${seg%%|*}; txt=${seg#*|}
+            out+=$'\e[38;2;'"$(rgb "$col")"'m'"$txt"; plain+=$txt
+        done
+        printf '\e[48;2;%sm %s%*s\e[0m\n' "$B" "$out" $((44 - ${#plain})) ''
+    }
+    echo "$name"; echo
+    row "$fg|"
+    row "${p[4]}|~/PhpstormProjects/tmux-config " "${p[5]}|main"
+    row "${p[6]}|\$ " "$fg|git status"
+    row "${p[1]}|  modified:   " "$fg|tmux/tmux.conf"
+    row "${p[2]}|  new file:   " "$fg|tmux/bin/tmux-theme"
+    row "${p[3]}|warning: " "$fg|3 tests skipped"
+    row "${p[2]}|OK " "${p[8]}|(42 tests, 118 assertions)"
+    row "$fg|"
+    echo
+    local line="" j
+    for j in 0 1 2 3 4 5 6 7; do line+=$'\e[48;2;'"$(rgb "${p[j]}")"'m     '; done
+    printf '%s\e[0m\n' "$line"; line=""
+    for j in 8 9 10 11 12 13 14 15; do line+=$'\e[48;2;'"$(rgb "${p[j]}")"'m     '; done
+    printf '%s\e[0m\n' "$line"
+}
+
+apply() {
+    [[ -f "$(theme_file "$1")" ]] || { echo "Немає теми «$1»" >&2; return 1; }
+    printf 'theme = %s\n' "$1" > "$STATE"
+    if osascript -e 'tell application "Ghostty" to perform action "reload_config" on focused terminal of selected tab of front window' >/dev/null 2>&1; then
+        tmux display-message "Тема: $1" 2>/dev/null || echo "Тема: $1"
+    else
+        tmux display-message "Тема записана: $1. Перезавантаж Ghostty: Cmd+Shift+," 2>/dev/null \
+            || echo "Тема записана: $1. Перезавантаж Ghostty: Cmd+Shift+,"
+    fi
+}
+
+case "${1:-}" in
+    --list)    list "${2:-fav}"; exit ;;
+    --preview) preview "$2"; exit ;;
+    "")        ;;
+    *)         apply "$*"; exit ;;
+esac
+
+pick=$(list fav | fzf --ansi --no-sort --reverse --prompt 'тема › ' \
+    --header 'Enter — застосувати · Ctrl+a — усі 800+ тем · Esc — вийти' \
+    --bind "ctrl-a:reload('$SELF' --list all)" \
+    --preview "'$SELF' --preview {}" --preview-window 'right,52,border-left') || exit 0
+apply "${pick:2}"

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Battery for the tmux status bar: "82%", "⚡82%" on AC, yellow ≤40%, red ≤20%.
+# One pmset call (a few ms) per status-interval; prints nothing on Macs without a battery.
+
+out=$(pmset -g batt 2>/dev/null) || exit 0
+pct=$(grep -Eo '[0-9]+%' <<<"$out" | head -1 | tr -d %)
+[[ -n "$pct" ]] || exit 0
+
+if grep -q "AC Power" <<<"$out"; then
+    printf '#[fg=brightblack]⚡%s%% ' "$pct"
+elif (( pct <= 20 )); then
+    printf '#[fg=red,bold]%s%% #[nobold]' "$pct"
+elif (( pct <= 40 )); then
+    printf '#[fg=yellow]%s%% ' "$pct"
+else
+    printf '#[fg=brightblack]%s%% ' "$pct"
+fi

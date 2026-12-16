@@ -9,14 +9,13 @@
 # tmux.ghostty — comment out the include at the bottom to use Ghostty bare.
 
 # ─── Look ─────────────────────────────────────────────────────────────
-# GitHub Dark Dimmed: same family as the old Lake palette, but a dark-grey
-# background (#22272e) and softer text (#adbac7) — lower contrast, easier on
-# the eyes for long sessions. tmux takes its colours from this palette.
+# Theme is picked with Ctrl+a t (tmux/bin/tmux-theme) and stored in
+# theme.ghostty — local, git-ignored, loaded after this file so it wins.
+# The line below is only the fallback when that file doesn't exist.
+# Custom themes (e.g. "UML Dark") live in themes/. tmux takes its colours
+# from the terminal palette, so it follows whatever theme is active.
 theme = GitHub Dark Dimmed
-# Accents taken from tmux.conf so the terminal and tmux read as one thing
-cursor-color = #3d8fa6
-selection-background = #c97a3a
-selection-foreground = #0d1117
+config-file = ?theme.ghostty
 
 font-family = JetBrainsMono Nerd Font Mono
 font-size = 13

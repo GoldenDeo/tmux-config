@@ -72,6 +72,8 @@ Enter copy-mode with `Ctrl+a [`, then use `{` / `}`. Inside tmux Ghostty's
 | `e`     | Toggle **sync mode** — type into all panes at once (shows ON/OFF) |
 | `C-l`   | Clear screen **and** scrollback history |
 | `E`     | Dump the current pane's scrollback into `$EDITOR` (new window) |
+| `?`     | Help popup: every key of this setup in two columns (raw tmux list: `Ctrl+a : list-keys`) |
+| `t`     | Theme picker (fzf + colour preview; `Ctrl+a` inside shows all 800+ themes). Also `tmux-theme "Name"` from a shell |
 
 (`Ctrl+l` alone is pane-navigation "move right", hence `prefix C-l` for clear.)
 
@@ -129,6 +131,8 @@ Turn tmux mode off: comment out `config-file = ?tmux.ghostty` in
 | Git diff/merge settings (included from `~/.gitconfig`) | `git/gitconfig` |
 | Session presets | `tmux/presets/` |
 | Ghostty look & behaviour | `ghostty/config.ghostty` |
+| Custom Ghostty themes (UML Dark) | `ghostty/themes/` |
+| Current theme choice (local, git-ignored) | `ghostty/theme.ghostty` |
 | Ghostty tmux mode | `ghostty/tmux.ghostty` |
 | Shell integration (fzf, zoxide, OSC 133, `$EDITOR`) | `shell/shell-integration.zsh` |
 | Dependency installer | `scripts/install-deps.sh` |
